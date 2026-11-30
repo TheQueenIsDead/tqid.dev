@@ -1,0 +1,37 @@
+services:
+  firefox:
+    image: "lscr.io/linuxserver/firefox:1161.0build1-1xtradeb1.2404.1-ls141"
+    container_name: "firefox"
+    networks:
+      - "backend"
+    restart: "unless-stopped"
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: "Pacific/Auckland"
+      # Encode the stream on the iGPU rather than the CPU, as Jellyfin and Tdarr do (docker/arr.yml)
+      DRINODE: "/dev/dri/renderD128"
+    devices:
+      - "/dev/dri:/dev/dri"
+    # Modern sites (and video players) crash Firefox with Docker's default 64 MB of /dev/shm
+    shm_size: "1gb"
+    # Firefox playing video sits around 1.5 GB; cap it so a runaway tab can't take the NUC down
+    mem_limit: "3g"
+    memswap_limit: "3g"
+    # Profile, including the Widevine module F1 TV needs, so it survives recreates
+    volumes:
+      - "firefox:/config"
+    expose:
+      - "3000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.firefox.rule=Host(`firefox.tqid.dev`)"
+      - "traefik.http.routers.firefox.entrypoints=web"
+      - "traefik.http.services.firefox.loadbalancer.server.port=3000"
+
+volumes:
+  firefox:
+
+networks:
+  backend:
+    external: true

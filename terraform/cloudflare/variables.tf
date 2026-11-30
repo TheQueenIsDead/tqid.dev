@@ -28,6 +28,7 @@ variable "subdomains" {
     { name = "chat", public = true, logo = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@v17.0.3/assets/72x72/1f4ac.png" },
     { name = "cleanuparr" },
     { name = "files", logo = "filebrowser-quantum" },
+    { name = "firefox" },
     { name = "jellyfin", public = true },
     { name = "jellyseer", public = true, logo = "seerr" },
     { name = "memos" },
