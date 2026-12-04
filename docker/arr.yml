@@ -143,6 +143,8 @@ services:
       - "PGID=1000"
       - "TZ=Pacific/Auckland"
       - "JELLYFIN_PublishedServerUrl=https://jellyfin.tqid.dev" #optional
+      # Intel OpenCL runtime, needed to tone-map Dolby Vision Profile 5 (no HDR10 fallback)
+      - "DOCKER_MODS=linuxserver/mods:jellyfin-opencl-intel"
     # The Webhook plugin posts events to Alloy, which listens on the host (etc/alloy/jellyfin.alloy)
     extra_hosts:
       - "host.docker.internal:host-gateway"
