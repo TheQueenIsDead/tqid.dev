@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   memos:
-    image: "neosmemo/memos:26.11.2"
+    image: "neosmemo/memos:26.11.3"
     container_name: "memos"
     networks:
       - "backend"
