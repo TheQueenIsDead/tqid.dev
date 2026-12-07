@@ -752,11 +752,13 @@ resource "grafana_rule_group" "tqid" {
     for_each = each.value
 
     content {
-      name           = rule.key
-      condition      = "C"
-      for            = rule.value.for
-      no_data_state  = rule.value.no_data
-      exec_err_state = "Error"
+      name          = rule.key
+      condition     = "C"
+      for           = rule.value.for
+      no_data_state = rule.value.no_data
+      # Usage metrics come from Grafana Cloud's own datasource, whose queries occasionally time out; keep
+      # the last state rather than notify, as "Logs being discarded" still catches a quota running out.
+      exec_err_state = rule.value.datasource == "usage" ? "KeepLast" : "Error"
 
       labels = {
         severity = rule.value.severity
