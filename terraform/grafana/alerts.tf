@@ -765,10 +765,11 @@ resource "grafana_rule_group" "tqid" {
       }
 
       # Alerts with a `panel` link to it, which shows their state on the panel (the heart icon).
+      # A failed query leaves $values empty, which breaks the templates and sends them raw, so say so instead.
       annotations = merge(
         {
-          summary     = rule.value.summary
-          description = rule.value.description
+          summary     = "{{ if $values.A }}${rule.value.summary}{{ else }}${rule.key}: query failed{{ end }}"
+          description = "{{ if $values.A }}${rule.value.description}{{ else }}The rule's query failed, so its value is unknown. Check the rule's state history for the error.{{ end }}"
         },
         try(rule.value.panel, null) == null ? {} : {
           __dashboardUid__ = grafana_dashboard.tqid["${rule.value.panel[0]}.json"].uid
