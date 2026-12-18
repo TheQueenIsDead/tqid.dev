@@ -70,6 +70,16 @@
         "ghcr.io/linuxserver/qbittorrent"
       ],
       "allowedVersions": "!/^(14|20)\\./"
+    },
+    // From 12.0, LinuxServer's Jellyfin tags are <version>ubu<ubuntu>-ls<build> (12.4ubu2604-ls64)
+    // with no plain 12.x tag. Default docker versioning reads "ubu2604" as a prerelease and
+    // "-ls64" as an incompatible suffix, so it never offered 12.x over 10.11.11. Treat the
+    // Ubuntu base as the compatibility marker, so a new base still needs a manual bump.
+    // https://docs.renovatebot.com/modules/versioning/regex/
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["lscr.io/linuxserver/jellyfin"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?ubu(?<compatibility>\\d+)-ls(?<build>\\d+)$",
     }
   ]
 }
