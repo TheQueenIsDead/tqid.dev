@@ -17,4 +17,9 @@ jobs:
       GITLAB_RUNNER_TOKEN: ${{ secrets.gitlab_runner_token }}
     steps:
       - uses: actions/checkout@v7
+      # Fails the deploy on a fixable CRITICAL vulnerability, but not if Trivy itself can't run.
+      - uses: ./.github/actions/trivy
+        with:
+          compose: docker/gitlab-runner.yml
+          on-error: warn
       - run: docker compose -f docker/gitlab-runner.yml up --wait

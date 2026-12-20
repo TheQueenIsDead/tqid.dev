@@ -18,4 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/networks
+      # Fails the deploy on a fixable CRITICAL vulnerability, but not if Trivy itself can't run.
+      - uses: ./.github/actions/trivy
+        with:
+          compose: docker/files.yml
+          on-error: warn
       - run: docker compose -f docker/files.yml up --wait
