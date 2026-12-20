@@ -9,7 +9,7 @@ name: "gitlab-runner"
 # container has it.
 services:
   gitlab-runner:
-    image: "gitlab/gitlab-runner:alpine-v18.5.0"
+    image: "gitlab/gitlab-runner:alpine-v19.7.0@sha256:d98406bb9822398c685e22861fb70a0305f9bb6cd6c36138f862de91a4d7ead3"
     container_name: "gitlab-runner"
     restart: "unless-stopped"
     environment:
