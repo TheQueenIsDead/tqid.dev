@@ -69,6 +69,30 @@
       "matchPackageNames": ["altran1502/immich-*"],
       "groupName": "immich",
     },
+    // LinuxServer images are pinned to their full tags, <app version>-ls<build>, which name the exact
+    // build (LinuxServer rebuilds weekly with base image fixes) and leave out the plain tags' leftovers
+    // from older schemes. Default versioning can't compare them, so each format has a rule here or below.
+    // Sonarr, Radarr and Prowlarr: 4.0.19.2979-ls324
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["linuxserver/sonarr", "linuxserver/radarr", "linuxserver/prowlarr"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-ls(?<revision>\\d+)$",
+    },
+    // Librespeed: v6.2.0-ls285
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["linuxserver/librespeed"],
+      "versioning": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-ls(?<build>\\d+)$",
+    },
+    // Firefox: 1162.0.1build1-1xtradeb1.2404.1-ls146, Ubuntu's package version (epoch "1:" run into the
+    // number) with the Ubuntu release as compatibility. Every Firefox release is a major, so let those
+    // automerge too.
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["linuxserver/firefox"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?build\\d+-\\d+xtradeb\\d+\\.(?<compatibility>\\d+)\\.\\d+-ls(?<build>\\d+)$",
+      "automerge": true,
+    },
     // LinuxServer's qBittorrent tags are <qbittorrent>_v<libtorrent>-ls<build> (5.2.3_v2.0.15-ls478).
     // Read libtorrent's major version as the compatibility marker, so Renovate stays on libtorrent 2
     // rather than crossing to the separate libtorrentv1 tags. The plain tags it replaces also

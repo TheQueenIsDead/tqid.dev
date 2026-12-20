@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   librespeed:
-    image: "linuxserver/librespeed:6.2.0"
+    image: "linuxserver/librespeed:v6.2.0-ls285"
     container_name: "librespeed"
     networks:
       - "backend"

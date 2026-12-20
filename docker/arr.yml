@@ -2,7 +2,7 @@ name: "arr"
 
 services:
   radarr:
-    image: "linuxserver/radarr:7.0.3@sha256:07d984c203ea7f124d7382cf8155b3a84737f2d7877447259c9d20b69702d994"
+    image: "linuxserver/radarr:7.0.3.10918-ls331"
     container_name: "radarr"
     restart: "unless-stopped"
     environment:
@@ -23,7 +23,7 @@ services:
       - backend
 
   sonarr:
-    image: "linuxserver/sonarr:4.0.19"
+    image: "linuxserver/sonarr:4.0.19.2979-ls324"
     container_name: "sonarr"
     restart: "unless-stopped"
     environment:
@@ -44,7 +44,7 @@ services:
       - backend
 
   prowlarr:
-    image: "linuxserver/prowlarr:3.1.0@sha256:1aa1afd6c10534389d0659d61108d9a5a983dff0e7e03e39c93b53a64c2df0e0"
+    image: "linuxserver/prowlarr:3.1.0.5799-ls173"
     container_name: "prowlarr"
     restart: "unless-stopped"
     environment:
