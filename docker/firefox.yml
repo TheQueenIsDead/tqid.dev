@@ -1,6 +1,6 @@
 services:
   firefox:
-    image: "linuxserver/firefox:1161.0build1-1xtradeb1.2404.1-ls141"
+    image: "linuxserver/firefox:1161.0.1build1-1xtradeb1.2404.1-ls143@sha256:83332c0e94f6a0f9fd4b2b61b61ee0e111d69c9c74128920bc6f2242fc052a4f"
     container_name: "firefox"
     networks:
       - "backend"
