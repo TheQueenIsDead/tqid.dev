@@ -85,7 +85,7 @@ services:
       - backend
 
   qbittorrent:
-    image: "linuxserver/qbittorrent:5.2.3"
+    image: "linuxserver/qbittorrent:5.2.3_v2.0.15-ls478"
     container_name: "qbittorrent"
     restart: "unless-stopped"
     environment:

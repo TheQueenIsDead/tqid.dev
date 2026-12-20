@@ -69,16 +69,15 @@
       "matchPackageNames": ["altran1502/immich-*"],
       "groupName": "immich",
     },
-    // Ignore versions 14 and 20, as these are remnants of whe the tag was attributed to the Ubuntu version
+    // LinuxServer's qBittorrent tags are <qbittorrent>_v<libtorrent>-ls<build> (5.2.3_v2.0.15-ls478).
+    // Read libtorrent's major version as the compatibility marker, so Renovate stays on libtorrent 2
+    // rather than crossing to the separate libtorrentv1 tags. The plain tags it replaces also
+    // included 2021 leftovers (14.3.9.99...ubuntu20.04.1, 20.04.1) that looked newer than 5.x.
     // https://github.com/linuxserver/docker-qbittorrent/issues/448#issuecomment-4979556016
     {
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "linuxserver/qbittorrent"
-      ],
-      "allowedVersions": "!/^(14|20)\\./"
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["linuxserver/qbittorrent"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)_v(?<compatibility>\\d+)\\.\\d+\\.\\d+-ls(?<build>\\d+)$",
     },
     // From 12.0, LinuxServer's Jellyfin tags are <version>ubu<ubuntu>-ls<build> (12.4ubu2604-ls64)
     // with no plain 12.x tag. Default docker versioning reads "ubu2604" as a prerelease and
