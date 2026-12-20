@@ -60,5 +60,98 @@ loki.process "containers" {
 		}
 	}
 
+	// Container logs carry no level, so Loki guesses detected_level from the words in each line. It
+	// guesses wrong both ways: Jellyfin's "[WRN] ... error receiving data" counts as an error, Sonarr's
+	// "[Error]" lines don't, and every line of a stack trace counts separately. Each app below states its
+	// level in its own format, so read it and set `level`, which Loki uses for detected_level instead.
+
+	// Keep .NET stack traces (and the response bodies Prowlarr dumps) with the line that logged them.
+	// A new entry starts at "[Info]" (*arr), "[12:34:56]" (Jellyfin) or "[2026-" (Sportarr, Cleanuparr).
+	stage.match {
+		selector = "{container=~\"sonarr|radarr|prowlarr|jellyfin|sportarr|cleanuparr\"}"
+
+		stage.multiline {
+			firstline = "^\\[(Trace|Debug|Info|Warn|Error|Fatal|\\d)"
+		}
+	}
+
+	stage.match {
+		selector = "{container=~\"sonarr|radarr|prowlarr\"}"
+
+		// [Error] ImportApprovedEpisodes: ...
+		stage.regex {
+			expression = "^\\[(?P<level>Trace|Debug|Info|Warn|Error|Fatal)\\]"
+		}
+	}
+
+	stage.match {
+		selector = "{container=~\"jellyfin|sportarr\"}"
+
+		// [12:34:56] [ERR] [16] Emby.Server... / [2026-12-18 21:34:00.000 +13:00] [ERR] [RSS Feed] ...
+		stage.regex {
+			expression = "^\\[[^\\]]*\\] \\[(?P<level>VRB|DBG|INF|WRN|ERR|FTL)\\]"
+		}
+	}
+
+	stage.match {
+		selector = "{container=\"cleanuparr\"}"
+
+		// [2026-12-18 21:34:00.000 ERR] ...
+		stage.regex {
+			expression = "^\\[\\S+ \\S+ (?P<level>VRB|DBG|INF|WRN|ERR|FTL)\\]"
+		}
+	}
+
+	stage.match {
+		selector = "{container=\"cloudflared\"}"
+
+		// 2026-12-18T08:34:00Z WRN Serve tunnel error error=...
+		stage.regex {
+			expression = "^\\S+Z (?P<level>DBG|INF|WRN|ERR|FTL) "
+		}
+	}
+
+	// The rest colour their level with ANSI escapes.
+	stage.match {
+		selector = "{container=\"tdarr\"}"
+
+		// [2026-12-07T10:51:43.021] [ERROR] Tdarr_Server - ...
+		stage.regex {
+			expression = "^(?:\\x1b\\[\\d+m)?\\[[^\\]]*\\] \\[(?P<level>TRACE|DEBUG|INFO|WARN|ERROR|FATAL)\\]"
+		}
+	}
+
+	stage.match {
+		selector = "{container=\"immich-server\"}"
+
+		// [Nest] 7  - 12/08/2026, 12:00:01 AM   ERROR [Microservices:...] ...
+		stage.regex {
+			expression = "\\[Nest\\] .*?[AP]M (?:\\x1b\\[\\d+m)? *(?P<level>VERBOSE|DEBUG|LOG|WARN|ERROR|FATAL)\\b"
+		}
+	}
+
+	stage.match {
+		selector = "{container=\"jellyseerr\"}"
+
+		// 2026-12-07T13:40:00.182Z [error][Jellyfin API]: ...
+		stage.regex {
+			expression = "^\\S+Z \\[(?:\\x1b\\[\\d+m)?(?P<level>debug|info|warn|error)"
+		}
+	}
+
+	// One spelling per level. Lines none of the above parsed keep no `level` (an empty result drops the
+	// key), so Loki still guesses theirs.
+	stage.template {
+		source   = "level"
+		template = "{{ $l := ToLower .Value }}{{ if or (eq $l \"err\") (eq $l \"error\") }}error{{ else if or (eq $l \"wrn\") (eq $l \"warn\") }}warn{{ else if or (eq $l \"inf\") (eq $l \"info\") (eq $l \"log\") }}info{{ else if or (eq $l \"dbg\") (eq $l \"debug\") }}debug{{ else if or (eq $l \"vrb\") (eq $l \"verbose\") (eq $l \"trace\") }}trace{{ else if or (eq $l \"ftl\") (eq $l \"fatal\") }}fatal{{ end }}"
+	}
+
+	// Structured metadata rather than a label: it adds no streams.
+	stage.structured_metadata {
+		values = {
+			level = "level",
+		}
+	}
+
 	forward_to = [loki.write.grafana_cloud.receiver]
 }
