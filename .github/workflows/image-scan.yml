@@ -1,8 +1,8 @@
 name: "Image Scan"
 
-# Scans the images a PR adds or bumps in docker/ before it can merge. Renovate only automerges once
-# checks pass (renovate.json5), so a release with a fixable CRITICAL vulnerability waits for a fix.
-# Deploys scan again (.github/actions/trivy), which catches pushes straight to main.
+# Scans the images a PR adds or bumps in docker/, failing on fixable CRITICAL vulnerabilities the images
+# they replace didn't have. Renovate only automerges once checks pass (renovate.json5). Deploys check
+# again (.github/actions/trivy), which covers pushes straight to main.
 
 on:
   pull_request:
@@ -21,24 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      # Only the image lines the PR adds; a PR that doesn't touch images has nothing to scan.
-      - name: Find changed images
-        id: changed
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          images=$(git diff --unified=0 "$BASE"...HEAD -- 'docker/*.yml' |
-            sed -nE 's/^\+[[:space:]]*image:[[:space:]]*["'\'']?([^"'\''[:space:]#]+).*/\1/p' | sort -u)
-          echo "$images"
-          {
-            echo "images<<EOF"
-            echo "$images"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-
       - uses: ./.github/actions/trivy
         with:
-          images: ${{ steps.changed.outputs.images }}
+          compose: docker/*.yml
+          base: ${{ github.event.pull_request.base.sha }}

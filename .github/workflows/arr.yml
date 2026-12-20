@@ -22,9 +22,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/networks
-      # Fails the deploy on a fixable CRITICAL vulnerability, but not if Trivy itself can't run.
+      # Fails the deploy if an image this push changed brings in a fixable CRITICAL vulnerability the
+      # image it replaces didn't have; not if Trivy itself can't run. Runs by hand have no push to compare.
       - uses: ./.github/actions/trivy
+        if: github.event_name == 'push'
         with:
           compose: docker/arr.yml
+          base: ${{ github.event.before }}
           on-error: warn
       - run: docker compose -f docker/arr.yml up --wait

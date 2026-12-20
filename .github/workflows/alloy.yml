@@ -21,10 +21,13 @@ jobs:
       GRAFANA_PROMETHEUS_USERNAME: ${{ vars.GRAFANA_PROMETHEUS_USERNAME }}
     steps:
       - uses: actions/checkout@v7
-      # Fails the deploy on a fixable CRITICAL vulnerability, but not if Trivy itself can't run.
+      # Fails the deploy if an image this push changed brings in a fixable CRITICAL vulnerability the
+      # image it replaces didn't have; not if Trivy itself can't run. Runs by hand have no push to compare.
       - uses: ./.github/actions/trivy
+        if: github.event_name == 'push'
         with:
           compose: docker/alloy.yml
+          base: ${{ github.event.before }}
           on-error: warn
       # The config is bind-mounted, so a change to etc/alloy alone wouldn't recreate the
       # container, and Alloy doesn't watch its files. Recreate it so every deploy runs the
