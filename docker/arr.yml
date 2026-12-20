@@ -63,7 +63,7 @@ services:
       - backend
 
   sportarr:
-    image: "sportarr/sportarr:4.1.13.1123"
+    image: "sportarr/sportarr:4.1.14.1124@sha256:e73f19029a806d71777a9274f08ce21675ab0b7c82323cd89350b9c366149ebd"
     container_name: "sportarr"
     restart: "unless-stopped"
     environment:
