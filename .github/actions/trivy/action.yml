@@ -51,11 +51,12 @@ runs:
         set -uo pipefail
         image_re='s/^[[:space:]]*image:[[:space:]]*["'\'']?([^"'\''[:space:]#]+).*/\1/p'
 
-        # The repository part of an image reference, for pairing a new image with the one it replaces
+        # An image's name without registry, namespace, tag or digest, for pairing a new image with the
+        # one it replaces: moving lscr.io/linuxserver/sonarr to linuxserver/sonarr is still sonarr.
         repo() {
           local r="${1%%@*}"
-          [[ "${r##*/}" == *:* ]] && r="${r%:*}"
-          echo "$r"
+          r="${r##*/}"
+          echo "${r%%:*}"
         }
 
         images="$IMAGES" previous=""
