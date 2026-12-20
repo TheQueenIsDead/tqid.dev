@@ -1,0 +1,110 @@
+name: "Trivy image scan"
+description: "Scan container images for known vulnerabilities with Trivy, failing on any that have a fix"
+
+# Used by the PR check (image-scan.yml), every deploy before `docker compose up`, and the daily scan
+# (vulnerability-scan.yml). It fails on CRITICAL vulnerabilities that have a fixed version: those an
+# update can actually remove. Unfixed ones would block every deploy with nothing to do about them.
+#
+# A CVE that's been looked at and accepted goes in .trivyignore at the repo root, with a comment why.
+#   https://trivy.dev/latest/docs/configuration/filtering/#trivyignore
+#
+# Images are pulled, then scanned through the Docker socket, so a deploy doesn't download them twice.
+inputs:
+  compose:
+    description: "Compose files whose images to scan (space-separated)"
+    default: ""
+  images:
+    description: "Images to scan (whitespace-separated), as well as or instead of `compose`"
+    default: ""
+  severity:
+    description: "Severities that fail the scan"
+    default: "CRITICAL"
+  on-error:
+    description: "What to do when Trivy itself fails (not a finding): `fail` or `warn`"
+    default: "fail"
+  sarif:
+    description: "Also write a SARIF report of CRITICAL and HIGH findings (fixed or not) to this file; needs a single image"
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - shell: bash
+      env:
+        # renovate: datasource=docker depName=aquasec/trivy
+        TRIVY_VERSION: "0.77.0"
+        COMPOSE: ${{ inputs.compose }}
+        IMAGES: ${{ inputs.images }}
+        SEVERITY: ${{ inputs.severity }}
+        ON_ERROR: ${{ inputs.on-error }}
+        SARIF: ${{ inputs.sarif }}
+      run: |
+        set -uo pipefail
+
+        images="$IMAGES"
+        for file in $COMPOSE; do
+          images+=$'\n'$(sed -nE 's/^[[:space:]]*image:[[:space:]]*["'\'']?([^"'\''[:space:]#]+).*/\1/p' "$file")
+        done
+        images=$(echo "$images" | xargs -n1 | sort -u)
+        if [ -z "$images" ]; then
+          echo "No images to scan"
+          exit 0
+        fi
+
+        trivy() {
+          # The cache volume keeps the vulnerability DB between runs on the NUC.
+          # Run from the checkout, where Trivy picks up .trivyignore by itself.
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock:ro \
+            -v trivy-cache:/root/.cache/trivy \
+            -v "$PWD:/work:ro" -w /work \
+            "aquasec/trivy:${TRIVY_VERSION}" "$@"
+        }
+        failed=() errored=()
+        for image in $images; do
+          echo "::group::$image"
+          if ! docker pull -q "$image"; then
+            errored+=("$image (pull failed)")
+            echo "::endgroup::"
+            continue
+          fi
+          # Exit code 3 means findings; anything else non-zero is Trivy failing.
+          trivy image --image-src docker --scanners vuln --severity "$SEVERITY" --ignore-unfixed \
+            --exit-code 3 --no-progress --format table "$image" | tee trivy.txt
+          rc=${PIPESTATUS[0]}
+          if [ -n "$SARIF" ]; then
+            trivy image --image-src docker --scanners vuln --severity CRITICAL,HIGH \
+              --no-progress --format sarif "$image" > "$SARIF" || errored+=("$image (SARIF)")
+          fi
+          echo "::endgroup::"
+
+          case $rc in
+            0) ;;
+            3)
+              failed+=("$image")
+              echo "::error title=Vulnerable image::$image has $SEVERITY vulnerabilities with a fix available"
+              {
+                echo "<details><summary>❌ <code>$image</code></summary>"
+                echo
+                echo '```'
+                cat trivy.txt
+                echo '```'
+                echo "</details>"
+              } >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *) errored+=("$image (exit $rc)") ;;
+          esac
+        done
+        rm -f trivy.txt
+
+        for e in ${errored[@]+"${errored[@]}"}; do
+          echo "::warning title=Trivy failed::Couldn't scan $e"
+        done
+        if [ ${#failed[@]} -gt 0 ]; then
+          echo "Fixable $SEVERITY vulnerabilities in: ${failed[*]}"
+          exit 1
+        fi
+        if [ ${#errored[@]} -gt 0 ] && [ "$ON_ERROR" = "fail" ]; then
+          exit 1
+        fi
+        echo "No fixable $SEVERITY vulnerabilities in $(echo "$images" | wc -l | tr -d ' ') images" | tee -a "$GITHUB_STEP_SUMMARY"
