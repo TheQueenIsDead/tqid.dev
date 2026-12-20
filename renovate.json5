@@ -45,6 +45,17 @@
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
       "automerge": true,
     },
+    // GHCR doesn't report when an image was published, and Renovate won't treat an update as old
+    // enough for minimumReleaseAge without that, so these sat unoffered for months. Images that are
+    // also on Docker Hub are pulled from there instead; for the rest, offer updates without the
+    // wait and leave merging to a person.
+    // https://docs.renovatebot.com/key-concepts/minimum-release-age/
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/**", "!ghcr.io/thequeenisdead/**"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "automerge": false,
+    },
     // Provider patches only. The Terraform Cloud check is a speculative plan, which passes
     // whatever the plan would change, and merging to main applies it.
     {
@@ -55,7 +66,7 @@
     },
     // The server and machine learning images must run the same version, so update them in one PR
     {
-      "matchPackageNames": ["ghcr.io/immich-app/immich-*"],
+      "matchPackageNames": ["altran1502/immich-*"],
       "groupName": "immich",
     },
     // Ignore versions 14 and 20, as these are remnants of whe the tag was attributed to the Ubuntu version
@@ -65,7 +76,7 @@
         "docker"
       ],
       "matchPackageNames": [
-        "ghcr.io/linuxserver/qbittorrent"
+        "linuxserver/qbittorrent"
       ],
       "allowedVersions": "!/^(14|20)\\./"
     },
@@ -76,8 +87,15 @@
     // https://docs.renovatebot.com/modules/versioning/regex/
     {
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["lscr.io/linuxserver/jellyfin"],
+      "matchPackageNames": ["linuxserver/jellyfin"],
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?ubu(?<compatibility>\\d+)-ls(?<build>\\d+)$",
+    },
+    // GitLab Runner's Alpine tags are alpine-v<version> (alpine-v18.5.0), which default docker
+    // versioning can't compare, so it never saw a newer one. The plain v18.x tags are Ubuntu.
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["gitlab/gitlab-runner"],
+      "versioning": "regex:^alpine-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
     }
   ]
 }

@@ -1,6 +1,6 @@
 services:
   firefox:
-    image: "lscr.io/linuxserver/firefox:1161.0build1-1xtradeb1.2404.1-ls141"
+    image: "linuxserver/firefox:1161.0build1-1xtradeb1.2404.1-ls141"
     container_name: "firefox"
     networks:
       - "backend"

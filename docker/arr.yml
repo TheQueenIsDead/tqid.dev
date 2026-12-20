@@ -2,7 +2,7 @@ name: "arr"
 
 services:
   radarr:
-    image: "lscr.io/linuxserver/radarr:6.3.0"
+    image: "linuxserver/radarr:6.3.0"
     container_name: "radarr"
     restart: "unless-stopped"
     environment:
@@ -23,7 +23,7 @@ services:
       - backend
 
   sonarr:
-    image: "lscr.io/linuxserver/sonarr:4.0.19"
+    image: "linuxserver/sonarr:4.0.19"
     container_name: "sonarr"
     restart: "unless-stopped"
     environment:
@@ -44,7 +44,7 @@ services:
       - backend
 
   prowlarr:
-    image: "lscr.io/linuxserver/prowlarr:2.5.2"
+    image: "linuxserver/prowlarr:2.5.2"
     container_name: "prowlarr"
     restart: "unless-stopped"
     environment:
@@ -85,7 +85,7 @@ services:
       - backend
 
   qbittorrent:
-    image: "lscr.io/linuxserver/qbittorrent:5.2.3"
+    image: "linuxserver/qbittorrent:5.2.3"
     container_name: "qbittorrent"
     restart: "unless-stopped"
     environment:
@@ -135,7 +135,7 @@ services:
       - backend
 
   jellyfin:
-    image: "lscr.io/linuxserver/jellyfin:12.4ubu2604-ls64"
+    image: "linuxserver/jellyfin:12.4ubu2604-ls64"
     container_name: "jellyfin"
     restart: "unless-stopped"
     environment:
@@ -171,7 +171,7 @@ services:
       - backend
 
   tdarr:
-    image: "ghcr.io/haveagitgat/tdarr:2.86.01"
+    image: "haveagitgat/tdarr:2.86.01"
     container_name: "tdarr"
     restart: "unless-stopped"
     expose:
@@ -239,7 +239,7 @@ services:
       - backend
 
   jellyseerr:
-    image: "ghcr.io/seerr-team/seerr:v3.4.1"
+    image: "seerr/seerr:v3.4.1"
     container_name: "jellyseerr"
     restart: "unless-stopped"
     expose:
