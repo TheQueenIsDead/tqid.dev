@@ -10,7 +10,9 @@
     "customManagers:githubActionsVersions",
   ],
   // https://docs.renovatebot.com/configuration-options
-  "minimumReleaseAge": "7 days",
+  // Long enough for most compromised releases to be noticed and pulled, short enough that a
+  // security fix isn't held back for a week.
+  "minimumReleaseAge": "3 days",
 
   // https://docs.renovatebot.com/modules/manager/
   "docker-compose": {
@@ -20,7 +22,11 @@
       "$default",
       // All compose files in the docker folder
       "/^docker/[^/]+\\.ya?ml$/"
-    ]
+    ],
+    // image:tag@sha256:... so a tag moved to a different image after it was scanned shows up as
+    // a digest PR, rather than being pulled unseen on the next deploy.
+    // https://docs.renovatebot.com/docker/#digest-pinning
+    "pinDigests": true,
   },
 
 
@@ -31,16 +37,13 @@
       "minimumReleaseAge": null,
     },
     // Merging to main deploys, and .github/workflows/notify.yml reports each deploy to Discord.
-    // minimumReleaseAge above still holds every release back a week first.
+    // minimumReleaseAge above still holds every release back first, and Renovate waits for the PR's
+    // checks: Image Scan (Trivy) on every compose file, plus Alloy Validate on docker/alloy.yml.
     // https://docs.renovatebot.com/key-concepts/automerge/
     {
       "matchManagers": ["docker-compose"],
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
       "automerge": true,
-      // Most compose files have no PR checks, and Renovate won't automerge without passing
-      // checks unless told to ignore them.
-      // https://docs.renovatebot.com/configuration-options/#ignoretests
-      "ignoreTests": true,
     },
     // Provider patches only. The Terraform Cloud check is a speculative plan, which passes
     // whatever the plan would change, and merging to main applies it.
@@ -49,11 +52,6 @@
       "matchDepTypes": ["required_provider"],
       "matchUpdateTypes": ["patch"],
       "automerge": true,
-    },
-    // Alloy does have a check (Alloy Validate), so wait for it
-    {
-      "matchFileNames": ["docker/alloy.yml"],
-      "ignoreTests": false,
     },
     // The server and machine learning images must run the same version, so update them in one PR
     {
