@@ -69,6 +69,14 @@
       "matchPackageNames": ["altran1502/immich-*"],
       "groupName": "immich",
     },
+    // A Postgres major needs its data directory upgraded (Immich documents the steps); a tag bump
+    // alone leaves the database unable to start, as v16 did in Dec 2026. Do those by hand.
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/immich-app/postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false,
+    },
     // LinuxServer images are pinned to their full tags, <app version>-ls<build>, which name the exact
     // build (LinuxServer rebuilds weekly with base image fixes) and leave out the plain tags' leftovers
     // from older schemes. Default versioning can't compare them, so each format has a rule here or below.
