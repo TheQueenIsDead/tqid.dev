@@ -59,10 +59,13 @@ locals {
       description = "{{ $labels.container }} restarted {{ $values.A.Value }} times in the last 15m; it may be crash looping."
     }
 
+    # detected_level comes from each app's own level where etc/alloy/docker-logs.alloy can read it.
+    # cloudflared logs an ERR for every failed request (mostly clients going away), which the tunnel
+    # alerts above judge from its metrics instead. runner-* are GitLab CI job containers.
     "Error log spike" = {
       datasource  = "loki"
       panel       = ["overview", "Error logs"]
-      expr        = "sum by (container) (count_over_time({job=\"integrations/docker\"} | detected_level=~\"error|fatal|critical\" [5m]))"
+      expr        = "sum by (container) (count_over_time({job=\"integrations/docker\", container!~\"cloudflared|runner-.+\"} | detected_level=~\"error|fatal|critical\" [5m]))"
       threshold   = 10
       comparison  = "gt"
       for         = "5m"
@@ -77,7 +80,7 @@ locals {
     "Persistent errors" = {
       datasource  = "loki"
       panel       = ["overview", "Error logs"]
-      expr        = "sum by (container) (count_over_time({job=\"integrations/docker\"} | detected_level=~\"error|fatal|critical\" [1h]))"
+      expr        = "sum by (container) (count_over_time({job=\"integrations/docker\", container!~\"cloudflared|runner-.+\"} | detected_level=~\"error|fatal|critical\" [1h]))"
       threshold   = 10
       comparison  = "gt"
       for         = "3h"
@@ -85,6 +88,39 @@ locals {
       severity    = "warning"
       summary     = "{{ $labels.container }} keeps logging errors"
       description = "{{ $labels.container }} has logged errors every hour for 3h ({{ $values.A.Value }} in the last hour); something is likely stuck retrying."
+    }
+
+    # Sonarr and Radarr log a failed import as a warning, so the error alerts above never see it, and
+    # the download then sits in the queue until someone looks.
+    "Import failing" = {
+      datasource  = "loki"
+      panel       = ["overview", "Error logs"]
+      expr        = "sum by (container) (count_over_time({container=~\"sonarr|radarr\"} |~ \"(?i)couldn't import|import failed|failed to import\" [1h]))"
+      threshold   = 0
+      comparison  = "gt"
+      for         = "0s"
+      no_data     = "OK"
+      severity    = "warning"
+      summary     = "{{ $labels.container }} couldn't import a download"
+      description = "{{ $labels.container }} failed {{ $values.A.Value }} imports in the last hour. Activity > Queue shows which and why; the logs say more with {container=\"{{ $labels.container }}\"} |~ \"(?i)import\"."
+    }
+
+    # A library scan that hits an error stops partway, yet still logs "Completed". New episodes of shows
+    # Jellyfin already has keep arriving (its file watcher adds them), so nothing looks wrong, but new
+    # shows and removals never land. In Dec 2026 this hid new shows for a month: only a few error lines
+    # per scan, too few for the error alerts above. Scheduled scans log the first message, scans run by
+    # hand the second.
+    "Jellyfin library scan failing" = {
+      datasource  = "loki"
+      panel       = ["overview", "Error logs"]
+      expr        = "sum(count_over_time({container=\"jellyfin\"} |~ \"Error while performing a library operation|ProviderManager: Error refreshing item\" [1h]))"
+      threshold   = 0
+      comparison  = "gt"
+      for         = "0s"
+      no_data     = "OK"
+      severity    = "warning"
+      summary     = "Jellyfin's library scan is failing"
+      description = "A Jellyfin library scan failed {{ $values.A.Value }} times in the last hour, so new shows and removed files won't show up. Find the cause with {container=\"jellyfin\"} |= \"[ERR]\" around the scan."
     }
 
     "Metrics target down" = {

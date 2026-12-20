@@ -462,7 +462,7 @@
       },
       "targets": [
         {
-          "expr": "sort_desc(sum by (container) (count_over_time({job=\"integrations/docker\"} | detected_level=~\"error|fatal|critical\" [$__range])))",
+          "expr": "sort_desc(sum by (container) (count_over_time({job=\"integrations/docker\", container!~\"cloudflared|runner-.+\"} | detected_level=~\"error|fatal|critical\" [$__range])))",
           "refId": "A",
           "datasource": {
             "type": "loki",
