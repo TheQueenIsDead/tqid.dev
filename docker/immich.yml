@@ -16,6 +16,8 @@ services:
       - "/dev/dri:/dev/dri"
     volumes:
       - ${UPLOAD_FOLDER}:/data
+      # Regenerable working files (v4 and later), kept on local disk with the database, not the library drive
+      - ${CACHE_LOCATION}:/cache
       - /etc/localtime:/etc/localtime:ro
     expose:
       - '2283'

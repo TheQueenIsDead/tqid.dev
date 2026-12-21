@@ -18,6 +18,8 @@ jobs:
       UPLOAD_FOLDER: "/mnt/unitek/immich/library"
       # The location where your database files are stored. Network shares are not supported for the database
       DB_DATA_LOCATION: "/home/tqid/immich/postgres"
+      # Immich's cache, which it wants on fast local storage
+      CACHE_LOCATION: "/home/tqid/immich/cache"
       # Connection secret for postgres. You should change it to a random password
       # Please use only the characters `A-Za-z0-9`, without special characters or spaces
       DB_PASSWORD: ${{ secrets.IMMICH_DB_PASSWORD }}
