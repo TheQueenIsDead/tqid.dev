@@ -3,7 +3,7 @@ name: "filebrowser"
 services:
   # https://filebrowserquantum.com/en/
   files:
-    image: "gtstef/filebrowser:beta"
+    image: "gtstef/filebrowser:beta@sha256:166f132acb1831529390371d52146a30360cf02acea126b96f5855aa94cdae7c"
     container_name: "filebrowser"
     restart: "unless-stopped"
     environment:
