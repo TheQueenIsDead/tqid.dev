@@ -60,7 +60,7 @@ services:
   # which the CPU's own sensors already report.
   drm-exporter:
     container_name: drm-exporter
-    image: ghcr.io/home-operations/drm-exporter:0.3.6
+    image: ghcr.io/home-operations/drm-exporter:0.3.6@sha256:d39c531a0032a7c021e8f0da03b24c6e1e469aab8cf2babc78be68a300d7ec5f
     # The image runs as nonroot (65532), which can't open /dev/dri, and added capabilities only
     # apply to root. Root with just PERFMON, as the project's Helm chart runs it.
     user: "0"
@@ -96,7 +96,7 @@ services:
   # no-new-privileges isn't set, as for drm-exporter above.
   smartctl-exporter:
     container_name: smartctl-exporter
-    image: prometheuscommunity/smartctl-exporter:v0.15.0
+    image: prometheuscommunity/smartctl-exporter:v0.15.0@sha256:a76e08dbf5db4781fefd1ed81c65ad46ae8d2849dae6b6d3acebcde2fc4e59d6
     user: "0"
     devices:
       - '/dev/sda:/dev/sda:r'

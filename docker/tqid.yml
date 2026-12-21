@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   budge:
-    image: "ghcr.io/thequeenisdead/budge:1.24.0"
+    image: "ghcr.io/thequeenisdead/budge:1.24.0@sha256:463ce61bd1ba72293f80ce104d6e0759900b106859c36d7d07e409dede63a9cd"
     container_name: "budge"
     networks:
       - "backend"
@@ -20,7 +20,7 @@ services:
       - "traefik.http.routers.budge.entrypoints=web"
 
   chat:
-    image: "ghcr.io/thequeenisdead/go-chat:1.2.0"
+    image: "ghcr.io/thequeenisdead/go-chat:1.2.0@sha256:8e02900f1597ebb4f40903a6c3630bd4f08eb42f1cbf157be3ab27453615452d"
     container_name: "chat"
     networks:
       - "backend"
