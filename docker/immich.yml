@@ -27,9 +27,13 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.photos.rule=Host(`photos.tqid.dev`)"
       - "traefik.http.routers.photos.entrypoints=web"
+    # Wait for the database's own healthcheck, so a slow Postgres start (a major upgrade, recovery)
+    # doesn't mark the server unhealthy and fail the deploy's --wait
     depends_on:
-      - redis
-      - database
+      redis:
+        condition: service_started
+      database:
+        condition: service_healthy
     restart: "unless-stopped"
 #    healthcheck:
 #      disable: false
