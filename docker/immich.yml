@@ -64,11 +64,11 @@ services:
 
   database:
     container_name: immich-postgres
-    # The -upgrade image pg_upgrades the Postgres 14 cluster to 19 when it starts, into
-    # ${DB_DATA_LOCATION}/19, and keeps the old one in ${DB_DATA_LOCATION}/14.bak. Once Immich is
-    # healthy on it, switch to the same tag without -upgrade, then delete 14.bak.
+    # Postgres majors need their data directory upgraded, which only the -upgrade variant of a tag does
+    # (and then logs a warning to switch back). 14 -> 19 went that way in Dec 2026, leaving the old
+    # cluster in ${DB_DATA_LOCATION}/14.bak.
     # https://github.com/immich-app/base-images/tree/main/postgres#major-upgrade
-    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade@sha256:2f889bba4bae8f4dea738d6211339cd062a9ff59793d8eeafc820e2874c4d5ed
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0@sha256:a1c18549fff597b92a7b7dbe25aac3f0a284195b2ca49d89a5fb15a1a226e0c3
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_USER: "postgres"
