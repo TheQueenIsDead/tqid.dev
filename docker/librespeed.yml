@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   librespeed:
-    image: "linuxserver/librespeed:v6.3.3-ls308@sha256:e553495f2bc8f2e20e7b1dd2c73367e4f885a489f685e5df7244bdc4be3496ea"
+    image: "linuxserver/librespeed:v6.3.3-ls309@sha256:1091b6a15fe7972bbd83ceee2dcc989e5111243226cb3c8cc606a796ca058080"
     container_name: "librespeed"
     networks:
       - "backend"
