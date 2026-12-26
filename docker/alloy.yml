@@ -60,7 +60,7 @@ services:
   # which the CPU's own sensors already report.
   drm-exporter:
     container_name: drm-exporter
-    image: ghcr.io/home-operations/drm-exporter:0.3.6@sha256:d39c531a0032a7c021e8f0da03b24c6e1e469aab8cf2babc78be68a300d7ec5f
+    image: ghcr.io/home-operations/drm-exporter:0.3.7@sha256:ae046e7858067853f37ed0989c5facc0600376bc022fbfce217974e1f53562e7
     # The image runs as nonroot (65532), which can't open /dev/dri, and added capabilities only
     # apply to root. Root with just PERFMON, as the project's Helm chart runs it.
     user: "0"
