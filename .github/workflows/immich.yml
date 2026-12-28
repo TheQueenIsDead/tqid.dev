@@ -35,3 +35,5 @@ jobs:
           base: ${{ github.event.before }}
           on-error: warn
       - run: docker compose -f docker/immich.yml up --wait
+
+      - run: docker image prune --all --force

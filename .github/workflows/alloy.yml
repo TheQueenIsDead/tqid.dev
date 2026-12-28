@@ -34,3 +34,5 @@ jobs:
       # config in the repo; alloy-data keeps log positions and the WAL across restarts.
       # https://github.com/grafana/alloy/issues/508
       - run: docker compose -f docker/alloy.yml up --wait --force-recreate
+
+      - run: docker image prune --all --force
