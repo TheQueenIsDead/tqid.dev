@@ -31,7 +31,7 @@ inputs:
     description: "What to do when Trivy itself fails (not a finding): `fail` or `warn`"
     default: "fail"
   sarif:
-    description: "Also write a SARIF report of CRITICAL and HIGH findings (fixed or not) to this file; needs a single image"
+    description: "Also write a SARIF report of fixable CRITICAL and HIGH findings to this file; needs a single image"
     default: ""
 
 runs:
@@ -120,7 +120,9 @@ runs:
           echo "$found" | column -t -s $'\t'
 
           if [ -n "$SARIF" ]; then
-            trivy --severity CRITICAL,HIGH --format sarif "$image" > "$SARIF" || errored+=("$image (SARIF)")
+            # Only what a newer image can fix: unfixed CVEs in upstream base layers (a third of
+            # December 2026's 1,500 alerts) only close when their maintainers rebuild.
+            trivy --severity CRITICAL,HIGH --ignore-unfixed --format sarif "$image" > "$SARIF" || errored+=("$image (SARIF)")
           fi
           echo "::endgroup::"
 
