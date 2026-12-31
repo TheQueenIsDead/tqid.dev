@@ -41,6 +41,24 @@
         name: "ssh-guard"
         state: "restarted"
 
+    # Log options aren't reloadable, so dockerd has to restart. Without live-restore that stops
+    # every container; restart policies bring them back, but give it a moment.
+    - name: "Restart dockerd"
+      ansible.builtin.systemd:
+        name: "snap.docker.dockerd"
+        state: "restarted"
+
+    # The workflow's next step inspects cloudflared and Traefik, and they're the way in anyway.
+    - name: "Wait for cloudflared and Traefik"
+      listen: "Restart dockerd"
+      ansible.builtin.command: docker inspect --format "{% raw %}{{.State.Running}}{% endraw %}" cloudflared traefik
+      register: "edge"
+      until: "edge.rc == 0 and 'false' not in edge.stdout"
+      retries: 30
+      delay: 2
+      changed_when: false
+      check_mode: false
+
   tasks:
     # Ubuntu server defaults to UTC, which put the "nightly" restic timers (etc/resticprofile.yaml)
     # at 3-4pm. systemd recalculates timers when the timezone changes, and the journal stores UTC
@@ -175,6 +193,28 @@
       loop_control:
         label: "{{ item.unit }}"
       notify: "Reload systemd"
+
+    # json-file logs otherwise grow without limit: an error storm in December 2026 logged 175 KB/s.
+    #
+    # Docker is snap-installed, so its daemon.json is under /var/snap, not /etc/docker. Merged
+    # into what's there so the snap's own settings stay. The log options only apply to containers
+    # created after the restart: the rest keep unlimited logs until they're next recreated.
+    #   https://docs.docker.com/engine/logging/drivers/json-file/
+    - name: "Read dockerd's config"
+      ansible.builtin.slurp:
+        path: "/var/snap/docker/current/config/daemon.json"
+      register: "daemon_json"
+      failed_when: false
+      check_mode: false
+
+    - name: "Cap container logs"
+      ansible.builtin.copy:
+        dest: "/var/snap/docker/current/config/daemon.json"
+        mode: "0644"
+        # 3 x 10 MB per container. Alloy ships them to Loki as they're written, so this is only
+        # what `docker logs` can still show.
+        content: "{{ ((daemon_json.content | default('e30=') | b64decode | from_json) | combine({'log-driver': 'json-file', 'log-opts': {'max-size': '10m', 'max-file': '3'}})) | to_nice_json }}\n"
+      notify: "Restart dockerd"
 
     # Every container can reach the host's own addresses, so a compromised app could otherwise try
     # sshd. Drop port 22 from Docker's bridges unless it comes from cloudflared's ssh network.
