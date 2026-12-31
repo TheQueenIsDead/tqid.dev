@@ -89,6 +89,10 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "this" {
         hostname = "ssh.${var.cloudflare_zone_name}"
         service  = "ssh://host.docker.internal:22"
       }],
+      [{
+        hostname = "alloy.${var.cloudflare_zone_name}"
+        service  = "http://host.docker.internal:12345"
+      }],
       [{ service = "http_status:404" }],
     )
   }

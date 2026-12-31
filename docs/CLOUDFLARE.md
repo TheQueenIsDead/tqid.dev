@@ -26,3 +26,10 @@ unit on the host drops port 22 from every other container, so a compromised app 
 Only `tqid` may log in over SSH, and never root. Password logins are still on for the LAN: once
 you log in with a key at home, set `PasswordAuthentication no` in
 `/etc/ssh/sshd_config.d/10-logins.conf` (via `ansible/nuc.yml`).
+
+## Alloy UI
+
+`alloy.tqid.dev` opens Alloy's UI (component graph and health) behind the GitHub login, with a
+4h session (`terraform/cloudflare/alloy.tf`). Alloy is on the host network, so the tunnel goes to
+`host.docker.internal:12345` over cloudflared's `ssh` network rather than through Traefik. Alloy
+listens on all interfaces for this, so the UI is also open, without a login, on the LAN.

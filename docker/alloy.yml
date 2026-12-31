@@ -6,7 +6,9 @@ services:
     image: grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
     command:
       - "run"
-      - "--server.http.listen-addr=127.0.0.1:12345"
+      # All interfaces, so cloudflared can reach the UI at alloy.tqid.dev
+      # (terraform/cloudflare/alloy.tf). Unauthenticated on the LAN and to other containers.
+      - "--server.http.listen-addr=0.0.0.0:12345"
       - "--storage.path=/var/lib/alloy/data"
       - "/etc/alloy"
     environment:

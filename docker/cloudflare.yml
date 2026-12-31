@@ -34,7 +34,7 @@ services:
 networks:
   edge:
     external: true
-  # cloudflared's own route to the host's sshd. Outside Docker's default 172.16/12 address pools so
+  # cloudflared's own route to the host: sshd, and Alloy's UI (terraform/cloudflare/alloy.tf). Outside Docker's default 172.16/12 address pools so
   # it can't collide with another network, and kept in step with ansible/nuc.yml.
   ssh:
     name: "ssh"
