@@ -1,7 +1,8 @@
 name: "NUC"
 # Says what a run by hand did, in the Actions list and Deploy Notify's Discord post, so a dry run
-# isn't mistaken for a change. Pushes keep the commit message GitHub would show anyway.
-run-name: ${{ github.event_name == 'workflow_dispatch' && (inputs.check && 'Check only, nothing changed' || 'Playbook applied') || github.event.head_commit.message }}
+# isn't mistaken for a change. Pushes get an empty run-name, so GitHub shows its default: the
+# commit's subject line (head_commit.message would be the whole message, body and all).
+run-name: ${{ github.event_name == 'workflow_dispatch' && (inputs.check && 'Check only, nothing changed' || 'Playbook applied') || '' }}
 
 on:
   workflow_dispatch:
