@@ -221,7 +221,7 @@ services:
   # etc/alloy/apps.alloy, which keeps only the library-level ones (the per-worker metrics are
   # labelled per file). https://github.com/homeylab/tdarr-exporter
   tdarr-exporter:
-    image: "homeylab/tdarr-exporter:3.1.0@sha256:c72fd0ecf4aa5207d4f609d09fbb6470bac9e4dc5d9524303cd7169f5751bf62"
+    image: "homeylab/tdarr-exporter:3.1.1@sha256:4e1a66c77818da9ad5228bfecf37924020e75ca90ef79e1063d288358c51ece8"
     container_name: "tdarr-exporter"
     restart: "unless-stopped"
     environment:
